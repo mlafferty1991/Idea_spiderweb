@@ -1,0 +1,82 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/>```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Visual Idea Spiderweb</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #222; color: #eee; padding: 20px; }
+    #cy { width: 100%; height: 600px; background: #111; }
+    input, button { padding: 8px; margin: 5px; }
+    #controls { margin-bottom: 10px; }
+  </style>
+  <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+</head>
+<body>
+<h1>Organic Idea Universe</h1>
+<div id="controls">
+  <input id="ideaName" placeholder="Idea Name" />
+  <input id="ideaDesc" placeholder="Description" style="width:200px" />
+  <button onclick="addNode()">Add Idea</button>
+  <br/>
+  <select id="sourceNode"></select>
+  <select id="targetNode"></select>
+  <button onclick="addEdge()">Connect Ideas</button>
+  <button onclick="saveGraph()">Save Graph</button>
+  <button onclick="loadGraph()">Load Graph</button>
+</div>
+<div id="cy"></div>
+<script>
+let cy = cytoscape({ container: document.getElementById('cy') });
+function refreshNodeSelectors() {
+  const sourceSel = document.getElementById('sourceNode');
+  const targetSel = document.getElementById('targetNode');
+  sourceSel.innerHTML = '';
+  targetSel.innerHTML = '';
+  cy.nodes().forEach(node => {
+    const name = node.id();
+    sourceSel.innerHTML += `<option value="${name}">${name}</option>`;
+    targetSel.innerHTML += `<option value="${name}">${name}</option>`;
+  });
+}
+function addNode() {
+  const name = document.getElementById('ideaName').value.trim();
+  const desc = document.getElementById('ideaDesc').value.trim();
+  if (!name || cy.getElementById(name).length) {
+    alert('Enter unique idea name');
+    return;
+  }
+  cy.add({ data: { id: name, label: name + ': ' + desc } });
+  document.getElementById('ideaName').value = '';
+  document.getElementById('ideaDesc').value = '';
+  refreshNodeSelectors();
+}
+function addEdge() {
+  const from = document.getElementById('sourceNode').value;
+  const to = document.getElementById('targetNode').value;
+  if (from && to && from !== to) {
+    cy.add({ data: { id: from + '_' + to, source: from, target: to } });
+    refreshNodeSelectors();
+  }
+}
+function saveGraph() {
+  localStorage.setItem('ideaGraph', cy.json());
+  alert('Graph saved!');
+}
+function loadGraph() {
+  const dataStr = localStorage.getItem('ideaGraph');
+  if (dataStr) {
+    cy.json(JSON.parse(dataStr));
+    refreshNodeSelectors();
+  } else {
+    alert('No saved graph found.');
+  }
+}
+cy.style([
+  { selector: 'node', style: { 'background-color': '#4CAF50', 'label': 'data(label)', 'text-wrap': 'wrap', 'text-max-width': 80, 'font-size': 10, 'color': '#fff', 'text-valign': 'center', 'text-halign': 'center' }},
+  { selector: 'edge', style: { 'width': 2, 'line-color': '#ccc', 'target-arrow-color': '#ccc', 'target-arrow-shape': 'triangle' }}
+]);
+cy.layout({ name: 'cose' }).run();
+</script>
+</body>
+</html>
+```
